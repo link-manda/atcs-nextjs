@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { CCTVChannel } from "@/types/cctv";
+import { CCTVChannel, CCTVSourceHealth } from "@/types/cctv";
+import { useDenpasarFallback } from "@/lib/use-denpasar-fallback";
 import {
   runClientVehicleInference,
   clearClientAICache,
@@ -41,9 +42,15 @@ import { Input } from "@/components/ui/input";
 
 interface AIStationClientProps {
   channels: CCTVChannel[];
+  sourceHealth?: CCTVSourceHealth[];
 }
 
-export function AIStationClient({ channels }: AIStationClientProps) {
+export function AIStationClient({
+  channels: initialChannels,
+  sourceHealth = [],
+}: AIStationClientProps) {
+  const { channels } = useDenpasarFallback(initialChannels, sourceHealth);
+
   // 1. Camera Selection State
   const directChannels = useMemo(
     () => channels.filter((c) => c.player_type === "video"),

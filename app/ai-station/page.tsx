@@ -1,4 +1,4 @@
-import { getAllCCTVChannels, CCTV_DATA_REVALIDATE_SECONDS } from "@/data/cctv-api";
+import { getAllCCTVChannels, getCCTVSourceHealth, CCTV_DATA_REVALIDATE_SECONDS } from "@/data/cctv-api";
 import { AIStationClient } from "./AIStationClient";
 
 export const revalidate = CCTV_DATA_REVALIDATE_SECONDS;
@@ -13,7 +13,10 @@ export const metadata = {
 };
 
 export default async function AIStationPage() {
-  const channels = await getAllCCTVChannels();
+  const [channels, health] = await Promise.all([
+    getAllCCTVChannels(),
+    getCCTVSourceHealth(),
+  ]);
 
-  return <AIStationClient channels={channels} />;
+  return <AIStationClient channels={channels} sourceHealth={health} />;
 }

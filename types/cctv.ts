@@ -23,7 +23,7 @@ export type CCTVRegion =
 export type CCTVSourceStatus = 'ok' | 'maintenance' | 'blocked' | 'unavailable';
 
 export interface CCTVSourceHealth {
-  id: 'provinsi' | 'denpasar' | 'buleleng';
+  id: 'provinsi' | 'denpasar';
   label: string;
   status: CCTVSourceStatus;
   channelCount: number;
@@ -39,5 +39,4 @@ export interface CCTVChannel {
   streaming_url: string;
   player_type: PlayerType;
   region: CCTVRegion;
-  is_online?: boolean;
 }

@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import SourceStatusBanner from '@/components/cctv/SourceStatusBanner';
+import { useDenpasarFallback } from '@/lib/use-denpasar-fallback';
 import type { CCTVChannel, CCTVSourceHealth } from '@/types/cctv';
 import { Video, BarChart3, ArrowRight, MapPin, Radio, Compass, Shield } from 'lucide-react';
 
@@ -40,7 +41,11 @@ interface Props {
   sourceHealth?: CCTVSourceHealth[];
 }
 
-export default function DashboardClient({ channels, sourceHealth = [] }: Props) {
+export default function DashboardClient({
+  channels: initialChannels,
+  sourceHealth: initialHealth = [],
+}: Props) {
+  const { channels, health: sourceHealth } = useDenpasarFallback(initialChannels, initialHealth);
   const degradedSources = sourceHealth.filter((source) => source.status !== 'ok');
 
   const stats = useMemo(() => {

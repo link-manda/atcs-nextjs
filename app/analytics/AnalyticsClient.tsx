@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useMemo } from 'react';
 import type { CCTVChannel, CCTVSourceHealth } from '@/types/cctv';
 import SourceStatusBanner from '@/components/cctv/SourceStatusBanner';
+import { useDenpasarFallback } from '@/lib/use-denpasar-fallback';
 import {
   BarChart3,
   Video,
@@ -45,7 +46,12 @@ interface Props {
   sourceHealth?: CCTVSourceHealth[];
 }
 
-export default function AnalyticsClient({ channels, sourceHealth = [] }: Props) {
+export default function AnalyticsClient({
+  channels: initialChannels,
+  sourceHealth: initialHealth = [],
+}: Props) {
+  const { channels, health: sourceHealth } = useDenpasarFallback(initialChannels, initialHealth);
+
   const stats = useMemo(() => {
     const total = channels.length;
     const withGPS = channels.filter((c) => c.lat !== null && c.lng !== null).length;

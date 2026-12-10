@@ -64,7 +64,7 @@ describe('CCTVPlayer', () => {
     const iframeChannel: CCTVChannel = {
       ...mockChannel,
       player_type: 'iframe',
-      streaming_url: 'https://shinobi.bulelengkab.go.id/embed/camera1',
+      streaming_url: 'https://example.test/embed/camera1',
     };
 
     const { container } = render(<CCTVPlayer channel={iframeChannel} />);

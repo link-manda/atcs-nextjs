@@ -4,7 +4,9 @@ import dynamic from 'next/dynamic';
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import CCTVSidebar from '@/components/cctv/CCTVSidebar';
 import CCTVGridView, { LAYOUTS } from '@/components/cctv/CCTVGridView';
-import type { CCTVChannel } from '@/types/cctv';
+import SourceStatusBanner from '@/components/cctv/SourceStatusBanner';
+import { useDenpasarFallback } from '@/lib/use-denpasar-fallback';
+import type { CCTVChannel, CCTVSourceHealth } from '@/types/cctv';
 import type { GridLayout } from '@/components/cctv/CCTVGridView';
 import {
   LayoutGrid,
@@ -40,10 +42,17 @@ type ViewMode = 'grid' | 'map';
 
 interface Props {
   channels: CCTVChannel[];
+  sourceHealth?: CCTVSourceHealth[];
 }
 
 export default function CCTVPageClient(props: Props) {
-  const allChannels = props.channels;
+  const sourceHealth = props.sourceHealth ?? [];
+  const {
+    channels: allChannels,
+    health,
+  } = useDenpasarFallback(props.channels, sourceHealth);
+
+  const hasDegradedSource = health.some((source) => source.status !== 'ok');
 
   const [selectedCams, setSelectedCams] = useState<CCTVChannel[]>([]);
   const [layout, setLayout]         = useState<GridLayout>('3x3');
@@ -134,6 +143,8 @@ export default function CCTVPageClient(props: Props) {
 
       {/* ─── Main Monitoring Canvas ─── */}
       <section className="flex-1 flex flex-col gap-3 min-w-0 transition-all duration-300">
+        {hasDegradedSource && <SourceStatusBanner health={health} />}
+
         {/* Floating Top Linear Toolbar */}
         <div className="flex items-center justify-between flex-shrink-0 gap-3 flex-wrap bg-card/80 border border-border p-2 rounded-lg backdrop-blur-md">
           {/* Left Controls */}

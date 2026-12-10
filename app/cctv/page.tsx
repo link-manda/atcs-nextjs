@@ -1,5 +1,4 @@
 import CCTVPageClient from './CCTVPageClient';
-import SourceStatusBanner from '@/components/cctv/SourceStatusBanner';
 import {
   CCTV_DATA_REVALIDATE_SECONDS,
   getAllCCTVChannels,
@@ -23,18 +22,10 @@ export default async function CCTVPage() {
       getAllCCTVChannels(),
       getCCTVSourceHealth(),
     ]);
-    const hasDegradedSource = health.some((source) => source.status !== 'ok');
 
     return (
-      <div className="h-[calc(100vh-5.75rem)] overflow-hidden flex flex-col">
-        {hasDegradedSource && (
-          <div className="flex-shrink-0 px-3 md:px-4 pt-3 md:pt-4">
-            <SourceStatusBanner health={health} />
-          </div>
-        )}
-        <div className="flex-1 min-h-0">
-          <CCTVPageClient channels={channels} />
-        </div>
+      <div className="h-[calc(100vh-5.75rem)] overflow-hidden">
+        <CCTVPageClient channels={channels} sourceHealth={health} />
       </div>
     );
   } catch {

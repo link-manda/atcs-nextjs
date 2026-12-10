@@ -55,7 +55,9 @@ Anything importing `leaflet` or `react-leaflet` **must** use `next/dynamic` with
 ## Gotchas
 - `revalidate` export on a page must be a literal or re-exported constant from a server module — re-exporting `CCTV_DATA_REVALIDATE_SECONDS` from `data/cctv-api.ts` works because that module is server-only.
 - Adding a new region requires updates in **three places**: `CCTVRegion` union (`types/cctv.ts`), `ALL_REGIONS` + `detectRegion` heuristic (`lib/cctv-utils.ts`), and `REGION_COLORS` in `DashboardClient.tsx`.
-- `next.config.js` only allowlists `lh3.googleusercontent.com` and `shinobi.bulelengkab.go.id` for `next/image` remote patterns. Add new hosts there before using `<Image>` against them.
+- `next.config.js` only allowlists `lh3.googleusercontent.com` for `next/image` remote patterns. Add new hosts there before using `<Image>` against them.
+- **ATCS Denpasar is geo-fenced to Indonesian IPs.** Vercel functions run in `iad1` (US) and always receive HTTP 403, so `data/cctv-api.ts` reports the source as `blocked`. `lib/use-denpasar-fallback.ts` then fetches the catalog from the visitor's browser, which is on an Indonesian network. Video was always client-side, so only the catalog needs this hop. Do not "fix" the 403 by moving the Vercel region — Singapore is blocked too.
+- **Buleleng has been retired.** `shinobi.bulelengkab.go.id` is decommissioned (DNS points at a host with no listeners). The provincial feed still carries seven stale entries for it; `loadCCTVChannels()` filters them by URL.
 - TypeScript `target: "es5"` and `strict: true` — avoid syntax requiring downlevel helpers in shared utilities.
 - **AI Vision Engine:** Runs in-browser via `@tensorflow/tfjs` (WebGL backend) + `@tensorflow-models/coco-ssd` (mobilenet_v2). It processes video frame pixels directly via canvas rendering and lightweight unsharp mask convolution, feeding real-time bounding boxes to the client-side centroid vehicle tracker.
 
@@ -64,4 +66,4 @@ Anything importing `leaflet` or `react-leaflet` **must** use `next/dynamic` with
 - `NEXT_PUBLIC_TOMTOM_API_KEY` — required for live traffic tile layer
 - `DENPASAR_CLIENT_ID` — Denpasar ATCS API client ID header (fallback provided for development)
 - `DENPASAR_CLIENT_SECRET` — Denpasar ATCS API client secret header (fallback provided for development)
-- `BULELENG_TOKEN` — Buleleng stream access token
+- `NEXT_PUBLIC_DENPASAR_CLIENT_ID` / `NEXT_PUBLIC_DENPASAR_CLIENT_SECRET` — browser fallback credentials; these ship in the client bundle (the endpoint serves `access-control-allow-origin: *`)
